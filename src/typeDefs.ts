@@ -11,7 +11,7 @@ export default gql`
     )
 
   type Affirmative {
-    ok: Boolean!
+    ok: Boolean! @shareable
   }
 
   type User @key(fields: "id") {
@@ -28,13 +28,13 @@ export default gql`
     description: String
   }
 
-  input QueryObject {
+  input UsersQueryObject {
     ownerId: String
   }
 
   type Query {
     user(id: ID!): User
-    users(query: QueryObject!): [User]
+    users(query: UsersQueryObject!): [User]
   }
 
   type Mutation {

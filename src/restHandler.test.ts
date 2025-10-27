@@ -1,9 +1,9 @@
 import http from 'node:http';
 import { nanoid } from 'nanoid';
-import { startController } from './itemController';
+import { startController } from './userController';
 import { createRestApp } from './restHandler';
 
-jest.mock('./itemController', () => ({
+jest.mock('./userController', () => ({
   startController: jest.fn(),
 }));
 
@@ -21,7 +21,7 @@ const createControllerDouble = (
 });
 
 describe('REST handler', () => {
-  it('creates an item without error', async () => {
+  it('creates a user without error', async () => {
     const create = jest.fn().mockResolvedValue({
       id: nanoid(),
       name: 'threeve',
@@ -54,7 +54,7 @@ describe('REST handler', () => {
             {
               hostname: '127.0.0.1',
               port: serverAddress.port,
-              path: '/items',
+              path: '/users',
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',

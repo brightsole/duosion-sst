@@ -14,7 +14,7 @@ export default gql`
     ok: Boolean!
   }
 
-  type Item @key(fields: "id") {
+  type User @key(fields: "id") {
     id: ID!
     name: String
     description: String
@@ -22,7 +22,7 @@ export default gql`
     updatedAt: DateTime
   }
 
-  input UpdateItemInput {
+  input UpdateUserInput {
     id: String!
     name: String
     description: String
@@ -33,13 +33,13 @@ export default gql`
   }
 
   type Query {
-    item(id: ID!): Item
-    items(query: QueryObject!): [Item]
+    user(id: ID!): User
+    users(query: QueryObject!): [User]
   }
 
   type Mutation {
-    updateItem(input: UpdateItemInput!): Item
-    createItem(name: String, description: String): Item
-    deleteItem(id: String!): Affirmative
+    updateUser(input: UpdateUserInput!): User
+    createUser(name: String, description: String): User
+    deleteUser(id: String!): Affirmative
   }
 `;

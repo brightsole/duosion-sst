@@ -2,36 +2,36 @@ import { Condition, model } from 'dynamoose';
 import { nanoid } from 'nanoid';
 import { LRUCache } from 'lru-cache';
 import type {
-  MutationCreateItemArgs,
-  UpdateItemInput,
+  MutationCreateUserArgs,
+  UpdateUserInput,
 } from './generated/graphql';
-import type { DBItem, ModelType } from './types';
-import ItemSchema from './Item.schema';
+import type { DBUser, ModelType } from './types';
+import UserSchema from './User.schema';
 import env from './env';
 
-const cache = new LRUCache<string, DBItem>({
+const cache = new LRUCache<string, DBUser>({
   max: 1000,
 });
 
-export const createItemController = (ItemModel: ModelType) => ({
+export const createUserController = (UserModel: ModelType) => ({
   getById: async (id: string) => {
-    const cachedItem = cache.get(id);
-    if (cachedItem) return cachedItem;
+    const cachedUser = cache.get(id);
+    if (cachedUser) return cachedUser;
 
-    const item = await ItemModel.get(id);
-    if (item) cache.set(id, item);
-    return item;
+    const user = await UserModel.get(id);
+    if (user) cache.set(id, user);
+    return user;
   },
 
   listByOwner: (ownerId?: string | null) =>
-    ItemModel.query('ownerId').eq(ownerId).using('ownerId').exec(),
+    UserModel.query('ownerId').eq(ownerId).using('ownerId').exec(),
 
   create: async (
-    input: Pick<MutationCreateItemArgs, 'name' | 'description'>,
+    input: Pick<MutationCreateUserArgs, 'name' | 'description'>,
     ownerId?: string,
   ) => {
     if (!ownerId) throw new Error('Unauthorized');
-    const item = await ItemModel.create(
+    const user = await UserModel.create(
       {
         id: nanoid(),
         ownerId,
@@ -41,14 +41,14 @@ export const createItemController = (ItemModel: ModelType) => ({
         overwrite: false,
       },
     );
-    cache.set(item.id, item);
-    return item;
+    cache.set(user.id, user);
+    return user;
   },
 
-  update: async (input: UpdateItemInput, ownerId?: string) => {
+  update: async (input: UpdateUserInput, ownerId?: string) => {
     const { id, ...rest } = input;
 
-    const updatedItem = await ItemModel.update(
+    const updatedUser = await UserModel.update(
       { id },
       { ...rest, ownerId },
       {
@@ -61,12 +61,12 @@ export const createItemController = (ItemModel: ModelType) => ({
         returnValues: 'ALL_NEW',
       },
     );
-    if (updatedItem?.id) cache.set(updatedItem.id, updatedItem);
-    return updatedItem;
+    if (updatedUser?.id) cache.set(updatedUser.id, updatedUser);
+    return updatedUser;
   },
 
   remove: async (id: string, ownerId?: string) => {
-    await ItemModel.delete(id, {
+    await UserModel.delete(id, {
       condition: new Condition().where('ownerId').eq(ownerId),
     });
 
@@ -76,7 +76,7 @@ export const createItemController = (ItemModel: ModelType) => ({
 });
 
 export const startController = () => {
-  const itemModel = model<DBItem>(env.tableName, ItemSchema);
+  const userModel = model<DBUser>(env.tableName, UserSchema);
 
-  return createItemController(itemModel);
+  return createUserController(userModel);
 };

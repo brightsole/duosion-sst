@@ -1,10 +1,10 @@
 import serverlessExpress from '@vendia/serverless-express';
 import express from 'express';
-import { startController } from './itemController';
+import { startController } from './userController';
 
 export const createRestApp = () => {
   const app = express();
-  const itemController = startController();
+  const userController = startController();
 
   app.use((req, res, next) => {
     res.header('Access-Control-Allow-Origin', '*');
@@ -22,34 +22,34 @@ export const createRestApp = () => {
 
   app.use(express.json());
 
-  app.get('/items/:id', async (req, res) => {
-    const item = await itemController.getById(req.params.id);
-    res.json(item);
+  app.get('/users/:id', async (req, res) => {
+    const user = await userController.getById(req.params.id);
+    res.json(user);
   });
 
-  app.get('/items', async (req, res) => {
+  app.get('/users', async (req, res) => {
     const ownerId = req.query.ownerId || req.header('x-user-id');
 
-    const items = await itemController.listByOwner(ownerId as string);
-    res.json(items);
+    const users = await userController.listByOwner(ownerId as string);
+    res.json(users);
   });
 
-  app.post('/items', async (req, res) => {
-    const item = await itemController.create(req.body, req.header('id'));
-    res.status(201).json(item);
+  app.post('/users', async (req, res) => {
+    const user = await userController.create(req.body, req.header('id'));
+    res.status(201).json(user);
   });
 
-  app.put('/items/:id', async (req, res) => {
-    const item = await itemController.update(
+  app.put('/users/:id', async (req, res) => {
+    const user = await userController.update(
       { id: req.params.id, ...req.body },
       req.header('x-user-id'),
     );
 
-    res.json(item);
+    res.json(user);
   });
 
-  app.delete('/items/:id', async (req, res) => {
-    const result = await itemController.remove(req.params.id, req.header('id'));
+  app.delete('/users/:id', async (req, res) => {
+    const result = await userController.remove(req.params.id, req.header('id'));
     res.json(result);
   });
 

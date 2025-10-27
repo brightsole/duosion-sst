@@ -3,14 +3,14 @@
 export default $config({
   app(input) {
     return {
-      name: 'items-service',
+      name: 'users-service',
       removal: input?.stage === 'production' ? 'retain' : 'remove',
       protect: input?.stage === 'production',
       home: 'aws',
     };
   },
   async run() {
-    const itemsTable = new sst.aws.Dynamo('Items', {
+    const usersTable = new sst.aws.Dynamo('Users', {
       fields: {
         id: 'string',
         ownerId: 'string',
@@ -23,7 +23,7 @@ export default $config({
     });
 
     const api = new sst.aws.ApiGatewayV2('Api', {
-      link: [itemsTable],
+      link: [usersTable],
     });
 
     // new sst.aws.Cron('KeepWarmCron', {
@@ -39,15 +39,15 @@ export default $config({
     // });
 
     // Store the API URL as a CloudFormation output for federation lookup
-    new aws.ssm.Parameter('ItemsApiUrl', {
+    new aws.ssm.Parameter('UsersApiUrl', {
       name: `/sst/${$app.name}/${$app.stage}/api-url`,
       type: 'String',
       value: api.url,
       description: `API Gateway URL for ${$app.name} ${$app.stage}`,
     });
     // roughly how to get the api url in fed gateway:
-    // const itemsApiUrl = await aws.ssm.getParameter({
-    //   name: `/sst/items-service/${$app.stage}/api-url`,
+    // const usersApiUrl = await aws.ssm.getParameter({
+    //   name: `/sst/users-service/${$app.stage}/api-url`,
     // });
     // then you put it into the environment below
 
@@ -59,7 +59,7 @@ export default $config({
         format: 'esm',
       },
       environment: {
-        TABLE_NAME: itemsTable.name,
+        TABLE_NAME: usersTable.name,
       },
     } as const;
 
@@ -68,19 +68,19 @@ export default $config({
       handler: 'src/graphqlHandler.handler',
     });
 
-    api.route('ANY /items', {
+    api.route('ANY /users', {
       ...functionConfig,
       handler: 'src/restHandler.handler',
     });
 
-    api.route('ANY /items/{proxy+}', {
+    api.route('ANY /users/{proxy+}', {
       ...functionConfig,
       handler: 'src/restHandler.handler',
     });
 
     return {
       apiUrl: api.url,
-      usersTableName: itemsTable.name,
+      usersTableName: usersTable.name,
     };
   },
 });

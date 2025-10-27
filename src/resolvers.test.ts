@@ -1,15 +1,15 @@
-import { startController } from './itemController';
+import { startController } from './userController';
 import resolvers from './resolvers';
-import type { DBItem } from './types';
+import type { DBUser } from './types';
 
-const defaultItem = {
+const defaultUser = {
   id: 'niner',
   ownerId: 'owner',
   name: 'Niner',
   description: 'My favorite number',
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-02T00:00:00.000Z'),
-} as unknown as DBItem;
+} as unknown as DBUser;
 
 type ResolverFunction = (
   parent: unknown,
@@ -28,13 +28,13 @@ const callResolver = async (
   return fn(undefined, args, context, undefined);
 };
 
-const createItemControllerMock = (
+const createUserControllerMock = (
   overrides: Partial<ReturnType<typeof startController>> = {},
 ): ReturnType<typeof startController> => ({
   getById: jest.fn().mockResolvedValue(undefined),
   listByOwner: jest.fn().mockResolvedValue([]),
-  create: jest.fn().mockResolvedValue(defaultItem),
-  update: jest.fn().mockResolvedValue(defaultItem),
+  create: jest.fn().mockResolvedValue(defaultUser),
+  update: jest.fn().mockResolvedValue(defaultUser),
   remove: jest.fn().mockResolvedValue({ ok: true }),
   ...overrides,
 });
@@ -44,35 +44,35 @@ const Mutation = resolvers.Mutation!;
 
 describe('Resolvers', () => {
   describe('Query', () => {
-    it('fetches an item given an id', async () => {
-      const itemController = createItemControllerMock({
-        getById: jest.fn().mockResolvedValue(defaultItem),
+    it('fetches an user given an id', async () => {
+      const userController = createUserControllerMock({
+        getById: jest.fn().mockResolvedValue(defaultUser),
       });
 
-      const item = await callResolver(
-        Query.item,
+      const user = await callResolver(
+        Query.user,
         { id: 'niner' },
-        { itemController, event: {} },
+        { userController, event: {} },
       );
 
-      expect(item).toEqual(defaultItem);
-      expect(itemController.getById).toHaveBeenCalledWith('niner');
+      expect(user).toEqual(defaultUser);
+      expect(userController.getById).toHaveBeenCalledWith('niner');
     });
 
-    it('returns null for an unknown item', async () => {
-      const itemController = createItemControllerMock({
+    it('returns null for an unknown user', async () => {
+      const userController = createUserControllerMock({
         getById: jest.fn().mockResolvedValue(undefined),
       });
 
-      const item = await callResolver(
-        Query.item,
+      const user = await callResolver(
+        Query.user,
         { id: 'niner' },
-        { itemController, event: {} },
+        { userController, event: {} },
       );
-      expect(item).toBeUndefined();
+      expect(user).toBeUndefined();
     });
 
-    it('lists items for an owner', async () => {
+    it('lists users for an owner', async () => {
       const results = [
         {
           id: 'niner',
@@ -86,35 +86,35 @@ describe('Resolvers', () => {
           createdAt: new Date('2024-01-01T00:00:00.000Z'),
           updatedAt: new Date('2024-01-03T00:00:00.000Z'),
         },
-      ].map((item) => ({ ...defaultItem, ...item })) as unknown as DBItem[];
+      ].map((user) => ({ ...defaultUser, ...user })) as unknown as DBUser[];
 
-      const itemController = createItemControllerMock({
+      const userController = createUserControllerMock({
         listByOwner: jest.fn().mockResolvedValue(results),
       });
 
-      const items = await callResolver(
-        Query.items,
+      const users = await callResolver(
+        Query.users,
         { query: { ownerId: 'you' } },
-        { itemController, event: {} },
+        { userController, event: {} },
       );
 
-      expect(items).toEqual(results);
-      expect(itemController.listByOwner).toHaveBeenCalledWith('you');
+      expect(users).toEqual(results);
+      expect(userController.listByOwner).toHaveBeenCalledWith('you');
     });
   });
 
   describe('Mutation', () => {
-    it('creates an item when given valid data', async () => {
-      const create = jest.fn().mockResolvedValue(defaultItem);
-      const itemController = createItemControllerMock({ create });
+    it('creates an user when given valid data', async () => {
+      const create = jest.fn().mockResolvedValue(defaultUser);
+      const userController = createUserControllerMock({ create });
 
-      const item = await callResolver(
-        Mutation.createItem,
+      const user = await callResolver(
+        Mutation.createUser,
         { name: 'Niner', description: 'My favorite number' },
-        { itemController, event: {}, ownerId: 'yourself' },
+        { userController, event: {}, ownerId: 'yourself' },
       );
 
-      expect(item).toEqual(defaultItem);
+      expect(user).toEqual(defaultUser);
       expect(create).toHaveBeenCalledWith(
         { name: 'Niner', description: 'My favorite number' },
         'yourself',
@@ -123,23 +123,23 @@ describe('Resolvers', () => {
 
     it('propagates create errors', async () => {
       const create = jest.fn().mockRejectedValue(new Error('Unauthorized'));
-      const itemController = createItemControllerMock({ create });
+      const userController = createUserControllerMock({ create });
 
       await expect(
         callResolver(
-          Mutation.createItem,
+          Mutation.createUser,
           { name: 'Niner', description: 'My favorite number' },
-          { itemController, event: {} },
+          { userController, event: {} },
         ),
       ).rejects.toThrow('Unauthorized');
     });
 
-    it('updates an item when given valid data', async () => {
-      const update = jest.fn().mockResolvedValue(defaultItem);
-      const itemController = createItemControllerMock({ update });
+    it('updates an user when given valid data', async () => {
+      const update = jest.fn().mockResolvedValue(defaultUser);
+      const userController = createUserControllerMock({ update });
 
-      const item = await callResolver(
-        Mutation.updateItem,
+      const user = await callResolver(
+        Mutation.updateUser,
         {
           input: {
             id: 'niner',
@@ -147,10 +147,10 @@ describe('Resolvers', () => {
             description: 'My favorite number',
           },
         },
-        { itemController, event: {}, ownerId: 'yourself' },
+        { userController, event: {}, ownerId: 'yourself' },
       );
 
-      expect(item).toEqual(defaultItem);
+      expect(user).toEqual(defaultUser);
       expect(update).toHaveBeenCalledWith(
         {
           id: 'niner',
@@ -164,12 +164,12 @@ describe('Resolvers', () => {
     it('propagates update errors', async () => {
       const update = jest
         .fn()
-        .mockRejectedValue(new Error('Item deleted or owned by another user'));
-      const itemController = createItemControllerMock({ update });
+        .mockRejectedValue(new Error('User deleted or owned by another user'));
+      const userController = createUserControllerMock({ update });
 
       await expect(
         callResolver(
-          Mutation.updateItem,
+          Mutation.updateUser,
           {
             input: {
               id: 'niner',
@@ -177,20 +177,20 @@ describe('Resolvers', () => {
               description: 'My favorite number',
             },
           },
-          { itemController, event: {}, ownerId: 'yourself' },
+          { userController, event: {}, ownerId: 'yourself' },
         ),
-      ).rejects.toThrow('Item deleted or owned by another user');
+      ).rejects.toThrow('User deleted or owned by another user');
     });
 
-    it('deletes an item when given valid data', async () => {
+    it('deletes an user when given valid data', async () => {
       const remove = jest.fn().mockResolvedValue({ ok: true });
-      const itemController = createItemControllerMock({ remove });
+      const userController = createUserControllerMock({ remove });
 
       await expect(
         callResolver(
-          Mutation.deleteItem,
+          Mutation.deleteUser,
           { id: 'niner' },
-          { itemController, event: {}, ownerId: 'yourself' },
+          { userController, event: {}, ownerId: 'yourself' },
         ),
       ).resolves.toEqual({ ok: true });
 
@@ -201,13 +201,13 @@ describe('Resolvers', () => {
       const remove = jest
         .fn()
         .mockRejectedValue(new Error('Conditional check failed'));
-      const itemController = createItemControllerMock({ remove });
+      const userController = createUserControllerMock({ remove });
 
       await expect(
         callResolver(
-          Mutation.deleteItem,
+          Mutation.deleteUser,
           { id: 'niner' },
-          { itemController, event: {}, ownerId: 'yourself' },
+          { userController, event: {}, ownerId: 'yourself' },
         ),
       ).rejects.toThrow('Conditional check failed');
     });

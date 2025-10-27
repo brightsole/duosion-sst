@@ -5,7 +5,7 @@ import type {
   APIGatewayProxyEventV2,
   APIGatewayProxyEvent,
 } from 'aws-lambda';
-import { createItemController } from './itemController';
+import { createUserController } from './userController';
 
 export type GatewayEvent = APIGatewayProxyEvent | APIGatewayProxyEventV2;
 
@@ -14,7 +14,7 @@ export interface LambdaContextFunctionArgument {
   context: LambdaContext;
 }
 
-export type DBItem = DynamooseItem & {
+export type DBUser = DynamooseItem & {
   id: string;
   ownerId: string;
   name?: string | null;
@@ -23,10 +23,10 @@ export type DBItem = DynamooseItem & {
   updatedAt?: Date | null;
 };
 
-export type ModelType = Model<DBItem>;
+export type ModelType = Model<DBUser>;
 
 export type Context = {
-  itemController: ReturnType<typeof createItemController>;
+  userController: ReturnType<typeof createUserController>;
   ownerId?: string;
   event: unknown;
 };

@@ -7,12 +7,12 @@ import getGraphqlServer from '../test/getGraphqlServer';
 // correct low level unit testing should be done on the resolver/util level
 
 describe('Resolver full path', () => {
-  it('creates an item without error', async () => {
+  it('creates a user without error', async () => {
     const server = getGraphqlServer();
 
-    const createItemMutation = gql`
-      mutation CreateItem($name: String, $description: String) {
-        createItem(name: $name, description: $description) {
+    const createUserMutation = gql`
+      mutation CreateUser($name: String, $description: String) {
+        createUser(name: $name, description: $description) {
           id
           name
           description
@@ -21,7 +21,7 @@ describe('Resolver full path', () => {
     `;
 
     const create = jest.fn();
-    const itemController = {
+    const userController = {
       create,
       getById: jest.fn(),
       listByOwner: jest.fn(),
@@ -46,7 +46,7 @@ describe('Resolver full path', () => {
 
     const { body } = await server.executeOperation(
       {
-        query: createItemMutation,
+        query: createUserMutation,
         variables: {
           name,
           description,
@@ -55,7 +55,7 @@ describe('Resolver full path', () => {
       {
         contextValue: {
           ownerId,
-          itemController,
+          userController,
         },
       },
     );
@@ -68,7 +68,7 @@ describe('Resolver full path', () => {
 
     expect(singleResult.errors).toBeUndefined();
     expect(singleResult.data).toEqual({
-      createItem: { id: expect.any(String), name, description },
+      createUser: { id: expect.any(String), name, description },
     });
     expect(create).toHaveBeenCalledWith({ name, description }, ownerId);
   });

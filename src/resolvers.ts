@@ -1,4 +1,4 @@
-import { GraphQLDateTime, GraphQLJSONObject } from 'graphql-scalars';
+import { GraphQLDateTime } from 'graphql-scalars';
 import type { Resolvers } from './generated/graphql';
 import type { Context } from './types';
 
@@ -33,7 +33,6 @@ const resolvers: Resolvers<Context> = {
   },
 
   DateTime: GraphQLDateTime,
-  JSONObject: GraphQLJSONObject,
 };
 
 export default resolvers;

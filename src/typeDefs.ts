@@ -2,7 +2,6 @@ import { gql } from 'graphql-tag';
 
 export default gql`
   scalar DateTime
-  scalar JSONObject
 
   extend schema
     @link(

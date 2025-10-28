@@ -16,7 +16,6 @@ export type Scalars = {
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
   DateTime: { input: Date; output: Date; }
-  JSONObject: { input: Record<string, unknown>; output: Record<string, unknown>; }
   _FieldSet: { input: any; output: any; }
 };
 
@@ -61,11 +60,7 @@ export type QueryUserArgs = {
 
 
 export type QueryUsersArgs = {
-  query: QueryObject;
-};
-
-export type QueryObject = {
-  ownerId?: InputMaybe<Scalars['String']['input']>;
+  query: UsersQueryObject;
 };
 
 export type UpdateUserInput = {
@@ -81,6 +76,10 @@ export type User = {
   id: Scalars['ID']['output'];
   name?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type UsersQueryObject = {
+  ownerId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -180,14 +179,13 @@ export type ResolversTypes = {
   Affirmative: ResolverTypeWrapper<Affirmative>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
-  JSONObject: ResolverTypeWrapper<Scalars['JSONObject']['output']>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
-  QueryObject: QueryObject;
   UpdateUserInput: UpdateUserInput;
   User: ResolverTypeWrapper<User>;
+  UsersQueryObject: UsersQueryObject;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -195,14 +193,13 @@ export type ResolversParentTypes = {
   Affirmative: Affirmative;
   Boolean: Scalars['Boolean']['output'];
   DateTime: Scalars['DateTime']['output'];
-  JSONObject: Scalars['JSONObject']['output'];
   Mutation: Record<PropertyKey, never>;
   String: Scalars['String']['output'];
   Query: Record<PropertyKey, never>;
   ID: Scalars['ID']['output'];
-  QueryObject: QueryObject;
   UpdateUserInput: UpdateUserInput;
   User: User | FederationReferenceTypes['User'];
+  UsersQueryObject: UsersQueryObject;
 };
 
 export type AffirmativeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Affirmative'] = ResolversParentTypes['Affirmative']> = {
@@ -211,10 +208,6 @@ export type AffirmativeResolvers<ContextType = Context, ParentType extends Resol
 
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
-}
-
-export interface JsonObjectScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['JSONObject'], any> {
-  name: 'JSONObject';
 }
 
 export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
@@ -240,7 +233,6 @@ export type UserResolvers<ContextType = Context, ParentType extends ResolversPar
 export type Resolvers<ContextType = Context> = {
   Affirmative?: AffirmativeResolvers<ContextType>;
   DateTime?: GraphQLScalarType;
-  JSONObject?: GraphQLScalarType;
   Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
